@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mon Chat - Djidoula</title>
+  <style>
+    body { font-family: Arial; margin: 0; padding-bottom: 60px; }
+    #messages { list-style: none; padding: 20px; }
+    #messages li { padding: 10px; background: #f1f1f1; margin-bottom: 10px; border-radius: 10px; }
+    #form { position: fixed; bottom: 0; left: 0; right: 0; display: flex; padding: 10px; background: white; }
+    #input { flex: 1; padding: 12px; border-radius: 20px; border: 1px solid #ccc; }
+    button { padding: 12px 20px; margin-left: 10px; border-radius: 20px; border: none; background: #25D366; color: white; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center;">💬 Chat de Djidoula</h2>
+  <ul id="messages"></ul>
+
+  <form id="form">
+    <input id="input" placeholder="Écris ton message..." />
+    <button>Envoyer</button>
+  </form>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const username = prompt("C'est quoi ton nom ?") || "Anonyme";
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const messages = document.getElementById('messages');
+
+    // Quand on clique Envoyer
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (input.value) {
+        socket.emit('chat message', username + " : " + input.value);
+        input.value = '';
+      }
+    });
+
+    // Quand on reçoit un message des autres
+    socket.on('chat message', (msg) => {
+      const item = document.createElement('li');
+      item.textContent = msg;
+      messages.appendChild(item);
+    });
+  </script>
+</body>
+</html>
